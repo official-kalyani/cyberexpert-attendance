@@ -1,0 +1,13 @@
+{% extends "base.html" %}
+{% block title %}Monthly Attendance Download{% endblock %}
+{% block content %}
+<h2 class="mb-4">Monthly Approved Attendance</h2>
+<div class="card"><div class="card-body">
+<p class="text-muted">Download final Super Admin approved attendance for one month{% if request.user.role != "SP" %} and district{% else %} in {{ request.user.district.name }} district{% endif %}.</p>
+<form method="get" class="row g-3 align-items-end">
+  <div class="col-md-4"><label for="attendance-month" class="form-label">Month</label><input id="attendance-month" class="form-control" type="month" name="month" required></div>
+  {% if request.user.role != "SP" %}<div class="col-md-5"><label for="attendance-district" class="form-label">District</label><select id="attendance-district" class="form-select" name="district" required><option value="">Select a district</option>{% for district in districts %}<option value="{{ district.id }}">{{ district.name }}</option>{% endfor %}</select></div>{% endif %}
+  <div class="{% if request.user.role == 'SP' %}col-md-3{% else %}col-md-3{% endif %} d-grid"><button class="btn btn-primary"><i class="bi bi-download me-1"></i> Download Excel</button></div>
+</form>
+</div></div>
+{% endblock %}

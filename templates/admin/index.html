@@ -1,0 +1,36 @@
+{% extends "admin/base_site.html" %}
+{% load i18n %}
+{% block content %}
+<div class="admin-dashboard mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8">
+  <header class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div><div class="admin-eyebrow">Administration</div><h1 class="mt-2 text-3xl font-bold tracking-tight text-slate-900">Welcome back</h1><p class="mt-2 text-sm text-slate-500">Manage attendance, employees, and organization settings.</p></div>
+    <div class="admin-welcome-chip"><i class="bi bi-person-circle"></i><span>{{ user.get_full_name|default:user.username }}</span></div>
+  </header>
+  <div class="mb-6 grid gap-4 sm:grid-cols-3">
+    <div class="admin-summary-card"><span class="admin-summary-icon"><i class="bi bi-grid-1x2"></i></span><div><div class="admin-summary-label">Sections</div><strong>{{ app_list|length }}</strong></div></div>
+    <div class="admin-summary-card"><span class="admin-summary-icon admin-summary-green"><i class="bi bi-shield-lock"></i></span><div><div class="admin-summary-label">Access</div><strong>Administrator</strong></div></div>
+    <a href="{% url 'district-attendance' %}" class="admin-summary-card admin-summary-link"><span class="admin-summary-icon admin-summary-gold"><i class="bi bi-file-earmark-spreadsheet"></i></span><div><div class="admin-summary-label">Reports</div><strong>District attendance</strong></div><i class="bi bi-arrow-up-right admin-summary-arrow"></i></a>
+  </div>
+  <div class="mb-4 flex items-center justify-between"><div><h2 class="text-lg font-semibold text-slate-900">Workspace</h2><p class="mt-1 text-sm text-slate-500">Choose a section to manage.</p></div></div>
+  <div class="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+  {% for app in app_list %}
+    <section class="admin-app-card">
+      <div class="admin-app-heading"><span class="admin-app-icon"><i class="bi bi-folder2-open"></i></span><div><h2>{{ app.name }}</h2><p>{{ app.models|length }} management areas</p></div></div>
+      <div class="admin-model-list">
+      {% for model in app.models %}
+        <div class="admin-model-row">
+          {% if model.admin_url %}<a href="{{ model.admin_url }}" class="admin-model-name">{{ model.name }}</a>{% else %}<span class="admin-model-name">{{ model.name }}</span>{% endif %}
+          <span class="admin-model-actions">
+            {% if model.add_url %}<a href="{{ model.add_url }}" title="Add {{ model.name }}" class="admin-action-icon"><i class="bi bi-plus-lg"></i></a>{% endif %}
+            {% if model.admin_url %}<a href="{{ model.admin_url }}" title="Manage {{ model.name }}" class="admin-action-icon"><i class="bi bi-arrow-right"></i></a>{% endif %}
+          </span>
+        </div>
+      {% endfor %}
+      </div>
+    </section>
+  {% empty %}
+    <div class="admin-empty-state"><i class="bi bi-lock"></i><p>You do not have permission to manage any sections.</p></div>
+  {% endfor %}
+  </div>
+</div>
+{% endblock %}

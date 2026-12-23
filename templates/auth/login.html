@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% load static %}
+{% block title %}Sign in · Odisha Police Attendance{% endblock %}
+{% block body_class %}login-page{% endblock %}
+{% block extra_head %}<script src="https://cdn.tailwindcss.com"></script>{% endblock %}
+{% block content %}
+<section class="grid h-full min-h-0 place-items-center bg-slate-100 bg-[radial-gradient(ellipse_at_15%_90%,#e2e9f4_0,transparent_45%)] px-4 py-3 sm:px-6 sm:py-4">
+  <div class="grid w-full max-w-5xl overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl shadow-slate-900/10 md:grid-cols-[0.92fr_1.08fr]">
+    <div class="relative hidden flex-col justify-between overflow-hidden bg-gradient-to-br from-[#102b50] via-[#173d68] to-[#1d5278] p-12 text-white md:flex">
+      <div class="pointer-events-none absolute -right-56 top-20 h-[450px] w-[450px] rounded-full border border-white/10"></div>
+      <div class="pointer-events-none absolute -right-40 top-36 h-[340px] w-[340px] rounded-full border border-white/10"></div>
+      <div class="relative grid h-24 w-24 place-items-center rounded-2xl bg-white shadow-xl shadow-slate-950/30">
+        <img class="h-[76px] w-[76px] object-contain" src="{% static 'images/odishpolice-logo.webp' %}" alt="Odisha Police emblem">
+      </div>
+      <div class="relative my-auto max-w-sm py-12">
+        <span class="mb-4 block text-xs font-extrabold tracking-[0.2em] text-blue-100">ODISHA POLICE</span>
+        <h1 class="mb-5 text-4xl font-bold leading-tight tracking-tight">Duty. Service.<br>Accountability.</h1>
+        <p class="max-w-xs text-[15px] leading-7 text-blue-100">A secure workspace for attendance and approvals across the force.</p>
+      </div>
+      <div class="relative text-xs tracking-wide text-blue-100"><i class="bi bi-shield-check mr-2 text-amber-300"></i>Official attendance portal</div>
+    </div>
+    <div class="mx-auto w-full max-w-md self-center px-7 py-10 sm:px-12 sm:py-16">
+      <div class="mb-7 md:hidden"><img class="h-14 w-auto object-contain" src="{% static 'images/odishpolice-logo.webp' %}" alt="Odisha Police emblem"></div>
+      <div class="mb-9">
+        <span class="mb-3 block text-[11px] font-extrabold tracking-[0.2em] text-amber-700">WELCOME BACK</span>
+        <h2 class="mb-2 text-2xl font-bold tracking-tight text-[#172b4d] sm:text-[27px]">Sign in to your account</h2>
+        <p class="text-sm text-slate-500">Enter your credentials to continue to the portal.</p>
+      </div>
+      <form method="post">{% csrf_token %}
+        <div class="mb-6">
+          <label class="mb-2 block text-[13px] font-semibold text-slate-700" for="username">Username</label>
+          <div class="relative"><i class="bi bi-person absolute left-4 top-1/2 -translate-y-1/2 text-lg text-slate-400"></i><input id="username" name="username" class="!h-[52px] !w-full !rounded-[10px] !border-slate-200 !bg-slate-50 !pl-11 !text-sm placeholder:!text-slate-400 focus:!border-blue-800 focus:!bg-white focus:!ring-4 focus:!ring-blue-900/10" placeholder="Enter your username" autocomplete="username" required autofocus></div>
+        </div>
+        <div class="mb-6">
+          <label class="mb-2 block text-[13px] font-semibold text-slate-700" for="password">Password</label>
+          <div class="relative"><i class="bi bi-lock absolute left-4 top-1/2 -translate-y-1/2 text-lg text-slate-400"></i><input id="password" type="password" name="password" class="!h-[52px] !w-full !rounded-[10px] !border-slate-200 !bg-slate-50 !pl-11 !pr-12 !text-sm placeholder:!text-slate-400 focus:!border-blue-800 focus:!bg-white focus:!ring-4 focus:!ring-blue-900/10" placeholder="Enter your password" autocomplete="current-password" required><button id="toggle-password" class="absolute right-3 top-1/2 -translate-y-1/2 rounded-md p-2 text-slate-400 transition hover:text-slate-700 focus:outline-none focus:ring-2 focus:ring-blue-800/30" type="button" aria-label="Show password" aria-pressed="false"><i id="password-eye" class="bi bi-eye" aria-hidden="true"></i></button></div>
+        </div>
+        <button class="flex h-[52px] w-full items-center justify-center rounded-[10px] bg-gradient-to-r from-[#173a64] to-[#245681] font-semibold tracking-wide text-white shadow-lg shadow-blue-950/20 transition hover:-translate-y-px hover:from-[#102e53] hover:to-[#1c4b75]" type="submit">Sign in <i class="bi bi-arrow-right ml-2"></i></button>
+      </form>
+      <div class="mt-8 text-center text-xs text-slate-400"><i class="bi bi-shield-lock mr-1 text-emerald-700"></i>Your connection is protected</div>
+    </div>
+  </div>
+</section>
+<script>
+  document.getElementById("toggle-password").addEventListener("click", function () {
+    const password = document.getElementById("password");
+    const icon = document.getElementById("password-eye");
+    const isVisible = password.type === "text";
+    password.type = isVisible ? "password" : "text";
+    this.setAttribute("aria-pressed", String(!isVisible));
+    this.setAttribute("aria-label", isVisible ? "Show password" : "Hide password");
+    icon.className = isVisible ? "bi bi-eye" : "bi bi-eye-slash";
+  });
+</script>
+{% endblock %}

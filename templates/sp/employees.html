@@ -1,0 +1,16 @@
+{% extends "base.html" %}
+{% block title %}Employees{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+  <div><h1 class="h2 mb-1">Employees</h1><p class="text-muted mb-0">Employee directory for your district</p></div>
+  <a href="{% url 'dashboard' %}" class="btn btn-outline-secondary"><i class="bi bi-arrow-left me-1"></i>Dashboard</a>
+</div>
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0">
+  <thead><tr><th>Employee ID</th><th>Employee Name</th><th>Designation</th><th>Mobile Number</th><th>District</th><th>Police Station</th></tr></thead>
+  <tbody>
+  {% for employee in employees %}
+    <tr><td>{{ employee.employee_id|default:"—" }}</td><td>{{ employee.get_full_name|default:employee.username }}</td><td>{{ employee.designation|default:"—" }}</td><td>{{ employee.mobile_number|default:"—" }}</td><td>{{ employee.district.name|default:"—" }}</td><td>{{ employee.police_station.name|default:"—" }}</td></tr>
+  {% empty %}<tr><td colspan="6" class="text-center text-muted py-4">No employees found.</td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+{% endblock %}

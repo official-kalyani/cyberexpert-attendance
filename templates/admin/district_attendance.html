@@ -1,0 +1,20 @@
+{% extends "base.html" %}
+{% block title %}District-wise Attendance{% endblock %}
+{% block content %}
+<div class="d-flex flex-wrap align-items-center justify-content-between gap-3 mb-4">
+  <div><h1 class="h2 mb-1">District-wise Attendance</h1><p class="text-muted mb-0">Download employee attendance records by district.</p></div>
+</div>
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0">
+  <thead><tr><th>District</th><th>Active Employees</th><th>Attendance Records</th><th>Excel</th></tr></thead>
+  <tbody>
+  {% for district in districts %}
+    <tr>
+      <td class="fw-semibold">{{ district.name }}</td>
+      <td>{{ district.employee_count }}</td>
+      <td>{{ district.attendance_count }}</td>
+      <td><a class="btn btn-sm btn-success" href="{% url 'district-attendance-export' district.id %}"><i class="bi bi-download me-1"></i>Download Excel</a></td>
+    </tr>
+  {% empty %}<tr><td colspan="4" class="text-center text-muted py-4">No districts found.</td></tr>{% endfor %}
+  </tbody>
+</table></div></div>
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}{% if is_superadmin_queue %}SP Approved Attendance{% else %}Pending Approvals{% endif %}{% endblock %}
+{% block content %}
+<h2 class="mb-4">{% if is_superadmin_queue %}Attendance Awaiting Super Admin Approval{% else %}Pending Attendance Approvals{% endif %}</h2>
+<form method="get" class="card card-body mb-3"><div class="row g-2 align-items-end">
+<div class="col-md-4"><label class="form-label" for="pending-search">Employee</label><input id="pending-search" type="search" name="q" value="{{ filter_q }}" class="form-control" placeholder="Name, username or employee ID"></div>
+<div class="col-md-3"><label class="form-label" for="pending-station">Police station</label><select id="pending-station" name="station" class="form-select"><option value="">All stations</option>{% for station in stations %}<option value="{{ station.id }}" {% if filter_station == station.id|stringformat:"s" %}selected{% endif %}>{{ station.name }}</option>{% endfor %}</select></div>
+<div class="col-md-2"><label class="form-label" for="pending-from">Date from</label><input id="pending-from" type="date" name="date_from" value="{{ filter_date_from }}" class="form-control"></div>
+<div class="col-md-2"><label class="form-label" for="pending-to">Date to</label><input id="pending-to" type="date" name="date_to" value="{{ filter_date_to }}" class="form-control"></div>
+<div class="col-md-1 d-grid"><button class="btn btn-primary">Filter</button></div>
+<div class="col-12"><a href="{% if is_superadmin_queue %}{% url 'superadmin-pending' %}{% else %}{% url 'sp-pending' %}{% endif %}" class="small">Clear filters</a></div>
+</div></form>
+<div class="card"><div class="table-responsive"><table class="table table-hover mb-0">
+<thead><tr><th>Employee</th><th>Employee ID</th><th>Station</th><th>Date</th><th>Check In</th><th>Check Out</th><th>Remarks</th><th>Action</th></tr></thead><tbody>
+{% for r in records %}<tr><td>{{ r.user.get_full_name|default:r.user.username }}</td><td>{{ r.user.employee_id|default:"—" }}</td><td>{{ r.user.police_station|default:"—" }}</td><td>{{ r.attendance_date }}</td><td>{{ r.check_in|default:"—" }}</td><td>{{ r.check_out|default:"—" }}</td><td>{{ r.remarks|default:"—" }}</td><td>
+<form method="post" action="{% url review_url r.id 'approve' %}" class="d-inline">{% csrf_token %}<button class="btn btn-sm btn-success" onclick="return confirm('Approve this attendance?')">{% if is_superadmin_queue %}Final approve{% else %}Approve{% endif %}</button></form>
+<button class="btn btn-sm btn-outline-danger" data-bs-toggle="modal" data-bs-target="#reject{{ r.id }}">Reject</button>
+<div class="modal fade" id="reject{{ r.id }}" tabindex="-1"><div class="modal-dialog"><div class="modal-content"><form method="post" action="{% url review_url r.id 'reject' %}">{% csrf_token %}<div class="modal-header"><h5>Reject Attendance</h5><button class="btn-close" data-bs-dismiss="modal"></button></div><div class="modal-body"><label class="form-label">Reason (required)</label><textarea name="remarks" class="form-control" required></textarea></div><div class="modal-footer"><button class="btn btn-danger">Confirm Rejection</button></div></form></div></div></div>
+</td></tr>{% empty %}<tr><td colspan="8" class="text-center text-muted py-4">No pending attendance.</td></tr>{% endfor %}
+</tbody></table></div></div>
+{% if records.has_other_pages %}<nav class="mt-3" aria-label="Pending approval pages"><ul class="pagination justify-content-center">
+{% if records.has_previous %}<li class="page-item"><a class="page-link" href="?q={{ filter_q|urlencode }}&station={{ filter_station|urlencode }}&date_from={{ filter_date_from|urlencode }}&date_to={{ filter_date_to|urlencode }}&page={{ records.previous_page_number }}">&laquo; Previous</a></li>{% else %}<li class="page-item disabled"><span class="page-link">&laquo; Previous</span></li>{% endif %}
+<li class="page-item disabled"><span class="page-link">Page {{ records.number }} of {{ records.paginator.num_pages }}</span></li>
+{% if records.has_next %}<li class="page-item"><a class="page-link" href="?q={{ filter_q|urlencode }}&station={{ filter_station|urlencode }}&date_from={{ filter_date_from|urlencode }}&date_to={{ filter_date_to|urlencode }}&page={{ records.next_page_number }}">Next &raquo;</a></li>{% else %}<li class="page-item disabled"><span class="page-link">Next &raquo;</span></li>{% endif %}
+</ul></nav>{% endif %}
+{% endblock %}

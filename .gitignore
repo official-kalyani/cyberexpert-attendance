@@ -1,0 +1,12 @@
+venv/
+__pycache__/
+*.py[cod]
+.env
+staticfiles/
+media/
+*.sqlite3
+Credentials.txt
+api-instructions.md
+README.md
+To set up the project on another Windows.md
+USER_MANUAL.md

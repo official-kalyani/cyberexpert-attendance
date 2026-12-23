@@ -1,0 +1,23 @@
+{% extends "admin/base_site.html" %}
+{% load i18n static %}
+{% block bodyclass %}admin-login-page{% endblock %}
+{% block nav-sidebar %}{% endblock %}
+{% block content %}
+<main class="admin-login-shell">
+  <section class="admin-login-card">
+    <div class="admin-login-emblem"><i class="bi bi-shield-fill-check"></i></div>
+    <div class="admin-eyebrow text-center">Secure access</div>
+    <h1 class="admin-login-title">Sign in to Admin</h1>
+    <p class="admin-login-copy">Use your staff account to manage the attendance system.</p>
+    {% if form.errors and not form.non_field_errors %}<p class="admin-login-error">Please correct the error below.</p>{% endif %}
+    {% if form.non_field_errors %}<div class="admin-login-error">{{ form.non_field_errors }}</div>{% endif %}
+    {% if user.is_authenticated %}<div class="admin-login-error">You are authenticated as {{ username }}, but are not authorized to access this page. Sign in with a staff account.</div>{% endif %}
+    <form action="{{ app_path }}" method="post" id="login-form">{% csrf_token %}<input type="hidden" name="this_is_the_login_form" value="1">
+      <div class="admin-login-field"><label for="id_username">Username</label>{{ form.username }}{% if form.username.errors %}<div class="admin-login-field-error">{{ form.username.errors }}</div>{% endif %}</div>
+      <div class="admin-login-field"><label for="id_password">Password</label>{{ form.password }}{% if form.password.errors %}<div class="admin-login-field-error">{{ form.password.errors }}</div>{% endif %}<input type="hidden" name="next" value="{{ next }}"></div>
+      <button type="submit" class="admin-login-button">Sign in <i class="bi bi-arrow-right"></i></button>
+    </form>
+    <a class="admin-login-back" href="/">← Back to attendance portal</a>
+  </section>
+</main>
+{% endblock %}

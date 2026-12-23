@@ -1,0 +1,67 @@
+{% extends "base.html" %}{% block title %}Submit Attendance{% endblock %}
+{% block content %}<h2 class="mb-4">Submit Attendance</h2>
+<div class="card form-card"><div class="card-body p-4"><form method="post">{% csrf_token %}
+<div class="row g-3">
+<div class="col-md-4"><label class="form-label">Attendance Date</label><input type="date" name="attendance_date" class="form-control" value="{{ today|default:'' }}" required></div>
+<div class="col-md-4"><label class="form-label">Check-in</label><input type="time" name="check_in" class="form-control"></div>
+<div class="col-md-4"><label class="form-label">Check-out</label><input type="time" name="check_out" class="form-control"></div>
+<div class="col-md-6"><label class="form-label" for="attendance-location">Location</label><div class="input-group"><input id="attendance-location" name="location" class="form-control" placeholder="Office / duty location"><button id="detect-location" class="btn btn-outline-primary" type="button"><i class="bi bi-geo-alt"></i> Use my location</button></div><div id="location-status" class="form-text" role="status" aria-live="polite">You can enter a place or use your device’s GPS coordinates.</div></div>
+<div class="col-md-6"><label class="form-label">Attendance Type</label><select name="attendance_type" class="form-select"><option value="PRESENT">Present</option><option value="HALF_DAY">Half Day</option><option value="FIELD_DUTY">Field Duty</option><option value="OFFICIAL_DUTY">Official Duty</option></select></div>
+<div class="col-12"><label class="form-label">Remarks</label><textarea name="remarks" class="form-control" rows="3"></textarea></div>
+</div><button class="btn btn-primary mt-4">Submit for SP Approval</button></form></div></div>
+<script>
+  (() => {
+    const button = document.getElementById("detect-location");
+    const field = document.getElementById("attendance-location");
+    const status = document.getElementById("location-status");
+
+    button.addEventListener("click", () => {
+      if (!navigator.geolocation) {
+        status.textContent = "Location detection is not supported by this browser.";
+        return;
+      }
+
+      button.disabled = true;
+      status.textContent = "Requesting location permission…";
+      navigator.geolocation.getCurrentPosition(
+        async ({ coords }) => {
+          const coordinates = `GPS: ${coords.latitude.toFixed(6)}, ${coords.longitude.toFixed(6)}`;
+          status.textContent = "Looking up the place name…";
+          try {
+            const url = new URL("https://nominatim.openstreetmap.org/reverse");
+            url.search = new URLSearchParams({
+              format: "jsonv2",
+              lat: coords.latitude,
+              lon: coords.longitude,
+              zoom: "10",
+              addressdetails: "1"
+            });
+            const response = await fetch(url);
+            if (!response.ok) throw new Error("Place lookup failed");
+            const result = await response.json();
+            const address = result.address || {};
+            const place = address.city || address.town || address.village || address.municipality || address.county;
+            const region = address.state;
+            field.value = place ? [place, region].filter(Boolean).join(", ") : coordinates;
+            status.textContent = place
+              ? "Place name added. You can edit the location field if needed."
+              : "No place name was found; GPS coordinates were added instead.";
+          } catch {
+            field.value = coordinates;
+            status.textContent = "Could not look up a place name; GPS coordinates were added instead.";
+          } finally {
+            button.disabled = false;
+          }
+        },
+        (error) => {
+          status.textContent = error.code === error.PERMISSION_DENIED
+            ? "Location permission was denied. You can enter the location manually."
+            : "Could not get your location. Check your device settings and try again.";
+          button.disabled = false;
+        },
+        { enableHighAccuracy: true, timeout: 15000, maximumAge: 60000 }
+      );
+    });
+  })();
+</script>
+{% endblock %}
