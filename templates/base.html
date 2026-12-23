@@ -32,7 +32,7 @@
 {% if request.user.is_superuser or request.user.role == "SUPER_ADMIN" %}<a href="{% url 'superadmin-pending' %}" class="nav-link"><i class="bi bi-clipboard-check"></i> Final Attendance Approvals{% if pending_approval_count %} <span class="badge rounded-pill bg-danger ms-1">{{ pending_approval_count }}</span>{% endif %}</a>{% endif %}
 {% if request.user.is_superuser or request.user.role == "SUPER_ADMIN" %}<a href="{% url 'district-attendance' %}" class="nav-link"><i class="bi bi-file-earmark-spreadsheet"></i> District-wise Attendance</a><a href="{% url 'monthly-attendance-report' %}" class="nav-link"><i class="bi bi-download"></i> Monthly Excel Download</a>{% endif %}
 {% if request.user.role == "SP" %}<a href="{% url 'monthly-attendance-report' %}" class="nav-link"><i class="bi bi-download"></i> Monthly Excel Download</a>{% endif %}
-{% if request.user.is_staff %}<a href="/admin/" class="nav-link"><i class="bi bi-gear"></i> Administration</a>{% endif %}
+{% if request.user.is_staff or request.user.role == "SUPER_ADMIN" %}<a href="{% url 'admin:index' %}" class="nav-link"><i class="bi bi-gear"></i> Administration</a>{% endif %}
 {% block sidebar_extra %}{% endblock %}
 </aside>
 <main class="col-md-10 p-4">

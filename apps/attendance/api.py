@@ -1,7 +1,7 @@
 from django.db import transaction
 from django.db.models import Count, Q
 from django.utils import timezone
-from rest_framework import viewsets, status
+from rest_framework import viewsets, status, mixins
 from rest_framework.decorators import action
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.response import Response
@@ -9,8 +9,9 @@ from rest_framework.views import APIView
 from drf_spectacular.utils import extend_schema, OpenApiResponse
 from apps.accounts.permissions import IsSP, is_admin
 from apps.audit.models import AuditLog
-from .models import Attendance, AttendanceApproval
-from .serializers import AttendanceSerializer, ApprovalSerializer
+from .models import Attendance, AttendanceApproval, AttendanceNotification
+from .serializers import AttendanceSerializer, ApprovalSerializer, AttendanceNotificationSerializer
+from apps.accounts.models import User
 
 class AttendanceViewSet(viewsets.ModelViewSet):
     """Attendance records visible to the signed-in employee, SP, or administrator."""
@@ -33,11 +34,30 @@ class AttendanceViewSet(viewsets.ModelViewSet):
     def perform_create(self, serializer):
         serializer.save(user=self.request.user, status=Attendance.Status.PENDING)
         obj = serializer.instance
+        self._notify_respective_sps(obj)
         AuditLog.objects.create(actor=self.request.user, action="ATTENDANCE_SUBMITTED",
                                 object_type="Attendance", object_id=str(obj.pk))
 
+    @staticmethod
+    def _notify_respective_sps(attendance):
+        district_id = attendance.user.district_id
+        if not district_id and attendance.user.police_station_id:
+            district_id = attendance.user.police_station.district_id
+        if not district_id:
+            return
+        recipients = User.objects.filter(
+            role="SP", is_active=True
+        ).filter(
+            Q(district_id=district_id) | Q(police_station__district_id=district_id)
+        ).distinct()
+        AttendanceNotification.objects.bulk_create([
+            AttendanceNotification(recipient=recipient, attendance=attendance)
+            for recipient in recipients
+        ], ignore_conflicts=True)
+
     def perform_update(self, serializer):
         obj = serializer.save()
+        self._notify_respective_sps(obj)
         AuditLog.objects.create(actor=self.request.user, action="ATTENDANCE_UPDATED",
                                 object_type="Attendance", object_id=str(obj.pk))
 
@@ -166,3 +186,30 @@ class DashboardAPIView(APIView):
             rejected=Count("id", filter=Q(status="REJECTED")),
         )
         return Response(counts)
+
+
+class NotificationViewSet(mixins.ListModelMixin, viewsets.GenericViewSet):
+    """Notifications belonging only to the authenticated user."""
+    serializer_class = AttendanceNotificationSerializer
+    queryset = AttendanceNotification.objects.none()
+    permission_classes = [IsAuthenticated]
+
+    def get_queryset(self):
+        if getattr(self, "swagger_fake_view", False):
+            return self.queryset
+        return AttendanceNotification.objects.filter(
+            recipient=self.request.user
+        ).select_related("attendance", "attendance__user").order_by("-created_at")
+
+    @action(detail=True, methods=["post"], url_path="read")
+    def read(self, request, pk=None):
+        notification = self.get_object()
+        if notification.read_at is None:
+            notification.read_at = timezone.now()
+            notification.save(update_fields=["read_at"])
+        return Response(self.get_serializer(notification).data)
+
+    @action(detail=False, methods=["post"], url_path="read-all")
+    def read_all(self, request):
+        updated = self.get_queryset().filter(read_at__isnull=True).update(read_at=timezone.now())
+        return Response({"success": True, "updated": updated})

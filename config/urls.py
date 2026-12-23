@@ -5,12 +5,13 @@ from rest_framework.routers import DefaultRouter
 from rest_framework_simplejwt.views import TokenObtainPairView, TokenRefreshView
 from drf_spectacular.views import SpectacularAPIView, SpectacularSwaggerView, SpectacularRedocView
 from apps.attendance import views as attendance_web_views
-from apps.attendance.api import AttendanceViewSet, SPApprovalViewSet, DashboardAPIView
+from apps.attendance.api import AttendanceViewSet, SPApprovalViewSet, DashboardAPIView, NotificationViewSet
 from apps.accounts.api import ProfileAPIView
 
 router = DefaultRouter()
 router.register("attendance", AttendanceViewSet, basename="attendance")
 router.register("sp/attendance", SPApprovalViewSet, basename="sp-attendance")
+router.register("notifications", NotificationViewSet, basename="notifications")
 
 urlpatterns = [
     # These report URLs must come before admin.site.urls, whose catch-all would otherwise take them.

@@ -8,16 +8,21 @@ load_dotenv(BASE_DIR / ".env")
 SECRET_KEY = os.getenv("SECRET_KEY", "unsafe-development-key-change-me")
 DEBUG = os.getenv("DEBUG", "True").lower() == "true"
 ALLOWED_HOSTS = [x.strip() for x in os.getenv("ALLOWED_HOSTS", "127.0.0.1,localhost").split(",") if x.strip()]
+CORS_ALLOWED_ORIGIN_REGEXES = [
+    r"^http://localhost:\d+$",
+    r"^http://127\.0\.0\.1:\d+$",
+]
 
 INSTALLED_APPS = [
     "django.contrib.admin", "django.contrib.auth", "django.contrib.contenttypes",
     "django.contrib.sessions", "django.contrib.messages", "django.contrib.staticfiles",
-    "rest_framework", "rest_framework_simplejwt", "django_filters", "drf_spectacular",
+    "corsheaders", "rest_framework", "rest_framework_simplejwt", "django_filters", "drf_spectacular",
     "apps.accounts", "apps.organization", "apps.attendance", "apps.audit",
 ]
 MIDDLEWARE = [
     "django.middleware.security.SecurityMiddleware",
     "django.contrib.sessions.middleware.SessionMiddleware",
+    "corsheaders.middleware.CorsMiddleware",
     "django.middleware.common.CommonMiddleware",
     "django.middleware.csrf.CsrfViewMiddleware",
     "django.contrib.auth.middleware.AuthenticationMiddleware",
@@ -104,7 +109,7 @@ SPECTACULAR_SETTINGS = {
     "DESCRIPTION": (
         "JWT-authenticated attendance API with two-stage review. SP approval changes "
         "PENDING to SP_APPROVED; administrator approval changes SP_APPROVED to APPROVED. "
-        "Web dashboard attendance notifications do not currently have REST API endpoints."
+        "Attendance submissions create recipient-scoped notifications available through the REST API."
     ),
     "VERSION": "1.0.0",
 }
